@@ -1,0 +1,11 @@
+export const STAR_TOP_Y = 12.2;
+export const STAR_COUNT = 1200;
+export const TREE_COUNT = 18000;
+export const TREE_HEIGHT = 20.8;
+export const TREE_MAX_RADIUS = 7.4;
+export const RING_COUNT = 900;
+export const STREAM_BUNDLES = 5;
+export const STREAM_TAIL_LEN = 220;
+export const SNOW_COUNT = 750;
+export const TRAIL_MAX = 140;
+export const STREAM_FALL_DURATION = 3.8;
