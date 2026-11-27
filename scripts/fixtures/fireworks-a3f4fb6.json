@@ -1,0 +1,55 @@
+{
+  "sourceCommit": "a3f4fb6",
+  "seed": 1701,
+  "dtSeconds": 0.05,
+  "checkpointsMs": [
+    0,
+    150,
+    300,
+    500,
+    1000,
+    1600,
+    2500,
+    3500,
+    5000
+  ],
+  "modes": {
+    "ambient": {
+      "hashes": [
+        "190b695ffe7686a645fdf0de63a03bff3e756e810c3a714c70235cc1edc4cc7a",
+        "0a5eec3866ac720a7c36d716567ebd9a2bcaa729c84d7f87560066b1c59036e9",
+        "159a46b1dd571a88d0e4316db50c14c90c32156b269a12f95f0a0e8bc0187c05",
+        "5820d87463db124f0bdcc39488742eaee10066a7a7561051ad5215c320439953",
+        "242543610e7d2d83390dbf5745161446799753f458f0ea7f360152642f2e09d9",
+        "183b4d9065ecc99bbed66bd7b5ab1a6b09a79db0cf8716d659885aa3a605b2ed",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ],
+      "launches": 0,
+      "blooms": 0,
+      "delays": [],
+      "children": 0
+    },
+    "surround-grand": {
+      "hashes": [
+        "1f16a6e695a2878b3564fd542d12ec6e56753d2eb90daa33b6f3d9b6d9031aae",
+        "140984412331c08a30deb5cd543a70df5d215e2d00bc3a06a7741a2d48f24915",
+        "b96af0c084af7d51f537fe0d80725937a8a1f5ce5da4f884344d91d3002eafaf",
+        "d6ec82d5a980708b3ca3687fa7d4f78ea7d49be6aa932c5455c7fd8fd70a4a4a",
+        "cab6f0fd19036b371ed0987a2718c4ec2dfefa7bb676dd954da7ebc2456509a9",
+        "bf4c0a0bec79bf8255e3f05a30fd76c0ef388b5123bd8497b65c989e1a0ba148",
+        "ee89f78899a7c7dc07d7be66384d307de19dea46e0f26b5b9c90be126f5369a1",
+        "4ee37e7ed1a70a3227048788ea4f3d2d40e125c34e2ca53d64204b9639913060",
+        "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      ],
+      "launches": 3,
+      "blooms": 3,
+      "delays": [
+        150,
+        300
+      ],
+      "children": 0
+    }
+  }
+}

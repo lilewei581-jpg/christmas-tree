@@ -83,6 +83,8 @@ async function runViewport(name,w,h,mobile){
  await runViewport('desktop',1440,900,false);
  await runViewport('mobile',390,844,true);
 
+ const fireworkChecks = await ev("import('./scripts/test-fireworks.js').then(module => module.runFireworksChecks())");
+ for (const result of fireworkChecks) check(result.name, result.pass, result.detail);
  let particleChecks=await ev(`(async()=>{
  const {createParticleSystem}=await import('./src/particles/particleSystem.js');
  const {disposeScene}=await import('./src/engine/resources.js');

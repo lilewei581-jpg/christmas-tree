@@ -109,14 +109,14 @@
 
 ## 二、已确认公共 API v0.2-r2（实现按任务逐步交付）
 
-2026-11-26，项目负责人在本对话明确转述 Antigravity 已正式批准 A0，并授权登记 v0.2-r2；Codex 接受该版并启动 A1。以下签名、类型及语义作为双 Agent 开发基线。两个最终决策的具体取值未随批准消息附上，见末尾补录项；Codex 不用内部适配层的现状代替双方最终决定。
+2026-11-26，项目负责人在本对话明确转述 Antigravity 已正式批准 A0，并授权登记 v0.2-r2；Codex 接受该版并启动 A1。以下签名、类型及语义作为双 Agent 开发基线。D1 的具体取值仍待补录；D2 已由负责人 2026-11-27 的 A3 指令明确，见末尾记录；Codex 不用内部适配层的现状代替双方最终决定。
 
 | 初审主题 | v0.2-r1 已覆盖的约定 | v0.2-r2 处理 |
 |---|---|---|
 | `InteractionOptions.root` 与监听目标 | `root` 是 Document，监听目标取 `root.defaultView`，canvas 属于同一 Document | 保留；补充捕获阶段与 OrbitControls 原生监听顺序，待浏览器复核 |
 | 智能触控、双指、取消和控制权 | 单指归属、第二指交给 Orbit、2→1、cancel/blur 清理已有规则 | 保留；双指沿用 r128 DOLLY_PAN，HUD handler 只跳过场景动作 |
 | MusicState 与拒播恢复 | starting/playing/blocked/unavailable、显式重试、过期请求与状态同步 | 保留；补充 HUD keyboard isolation 交界，不改变音乐转换 |
-| FireworkRequest.target | r1 已撤回整组三连锚点，保留原随机三连和私有单枚位置参数 | 保留撤回；保留审阅版 `surround-grand` 写法；批准的最终取值见 D2 补录记录 |
+| FireworkRequest.target | r1 已撤回整组三连锚点，保留原随机三连和私有单枚位置参数 | 保留撤回；2026-11-27 负责人在 A3 要求中明确保留 `surround-grand`，见 D2 登记 |
 | WebGL fatal 生命周期 | failed 终态、controls 禁用、state/error 顺序、显式重建 | 保留，不重复实现 |
 | 同步异常、Promise 和 error 去重 | 单一主通道、error id、main 唯一展示者 | 保留；dispose 后调用策略列为待决定，不自行选 no-op 或抛错 |
 
@@ -187,7 +187,7 @@ type InteractionEvent =
   | { type: 'toast'; message: string; durationMs: number };
 
 type FireworkRequest = Readonly<{
-  mode: 'ambient' | 'surround-grand'; // ambient=随机小烟花一枚；surround-grand=原随机三连布局；最终命名取值待补录，见确认记录
+  mode: 'ambient' | 'surround-grand'; // ambient=随机小烟花一枚；surround-grand=原随机三连布局；2026-11-27 已按负责人 A3 要求登记此命名
 }>; // 不含 target；保留原私有发射函数的位置参数
 
 type InteractionResult = Readonly<{
@@ -297,7 +297,7 @@ function mountInteraction(options: InteractionOptions): InteractionController;
 - engine 进入 failed/disposed 时已经禁止 controls；interaction 收到 state 只清本地会话，不再调用已失效的引擎命令。interaction 独立卸载且引擎仍存活时，应先取消活动手势并恢复待命门禁，再移除自己的监听器。
 - 验收需覆盖树上/空白单指、单指转双指、双指减为单指、两模式的双指、取消后再按下、HUD、模式中途切换和 blur。事件先后及取消细节以浏览器人工验证为准，不声称已完成运行验证。
 
-### 引擎方法、坐标与烟花（已确认，两个决策取值待补录）
+### 引擎方法、坐标与烟花（已确认，D1 取值待补录）
 - `createEngine` 同步创建资源，初始状态为 created、autoHeal=true、touchMode=smart、orbitEnabled=true；有 BGM 元素则 music={desiredEnabled:false,status:'paused'}，否则 status=unavailable。失败抛 EngineError，清理半成品，工厂未返回控制器时不调用 onEvent。
 - `start()` 仅从 created 进入 running、启动一条 RAF 并发 state；running 下重复调用幂等。disposed 后的 `getState()` 和重复 `dispose()` 行为也需要按下方待决项共同确认。
 - **批准内容待补录 D1：**`dispose()` 完成后再调用普通同步/查询方法，究竟无副作用 no-op（Promise 仍按该方法约定的返回类型结算），还是以 `ENGINE_DISPOSED` 同步抛错、异步 reject？两种方案不得混用。需同时明确 `getState()` 是否仍可读、重复 `dispose()` 是否仍幂等；实现前 Codex 与 Antigravity 必须在同一版本明确选定。`ENGINE_DISPOSED` 仅在双方选择异常方案后加入错误码。此处保留两种原审阅选项，待负责人补录批准的最终选择，不代表重开审批。
@@ -305,7 +305,7 @@ function mountInteraction(options: InteractionOptions): InteractionController;
 - `resize(size)` 接收视口 CSS px 和有限正 DPR；DPR 最终不超过 2.5。零/负/非有限尺寸抛 INVALID_ARGUMENT，不修改相机或渲染尺寸；零尺寸忽略方案需另提变更。
 - `hitTest(sample)` 无副作用；与经过 (0,1,0)、法线为相机方向的平面求交，平面并非固定水平 y=1。交点在树区外为 outside，射线不相交为 none/null；树区 y=-11..14.5，u=clamp((12.2-y)/20.8,0,1)，水平半径 u*7.4+2.4；星顶距离阈值 <2.4。输入单位为视口 CSS px，内部再转世界/树局部坐标。
 - `interactAt` 的 move 保持拖尾、炸裂半径 1.75/power 0.85；click 保持星顶重生或半径 3.2/power 1.18 的炸裂。effects 可同时包含 cursor-spark 和 tree-exploded，无效果返回空数组。HUD、点击识别及画圈属于 interaction。
-- `launchFireworks({mode:'ambient'})` 保持原随机小烟花一枚；建议 `surround-grand` 映射原函数无参数的三枚错时布局。此公共名称待双方确认；不论最终名称如何，画圈中心不用于发射，源代码的 0/150/300ms、布点、随机范围和回收保持不变。
+- `launchFireworks({mode:'ambient'})` 保持原随机小烟花一枚；`surround-grand` 映射原函数无参数的三枚错时布局（2026-11-27 负责人 A3 要求明确保留）；画圈中心不用于发射，源代码的 0/150/300ms、布点、随机范围和回收保持不变。
 - 原私有 `launchBackgroundFirework(targetX,targetY,sizeMode,customZ)` 支持单枚位置参数：targetX 夹到 [-24,24]，targetY 夹到 [5,19]，customZ 为原样使用的深度；省略值走原随机规则。xPos 是升空基准，实际绽放 x 还含原有摆动偏移，不承诺精确落在指定 apex。
 - v0.2 的“grand target 为整组锚点”没有源码依据，本轮撤回该设计。FireworkRequest 不接收 target；传入时视为 INVALID_ARGUMENT，不静默忽略。不删除私有单枚定位能力；若将来 UI 需要公开它，须独立提案并经双方确认，不纳入本次行为等价迁移。
 
@@ -356,7 +356,7 @@ function mountInteraction(options: InteractionOptions): InteractionController;
 - UI/interaction 捕获自己发起的命令 throw/rejection 后，统一通过各自 options.onError 转给 main；不再 throw、reject 或另发 InteractionEvent 重报。没有 onError 时只回退 console。main 直接调用的工厂/resize 则由 main 自己 catch；bindings 不再加第二层重复展示。
 - main 的统一错误呈现入口接收 onError 与 EngineEvent.error，按 error.id 去重；UI 仅被调用 showToast/状态展示，不自己额外重复弹错。引擎为同一故障的关联通知保留 id，新一次明确重试的失败取得新 id；不能永久按 code 去重以吞掉后续独立故障。
 - 非错误取消（请求被新的音乐意图替代、浏览器结束多指或输入取消）不进入错误通道。只有资源不再存活时才用生命周期 rejection；fatal 已经有全局 error、主动 dispose 已经是已知清理，不追加用户错误提示。
-- 除末尾两项最终取值需补录外，本节签名/状态/坐标与错误通道已确认。不得把内部 createSceneEngine 私有适配层直接宣称为完整公共 EngineController。
+- 除末尾 D1 最终取值需补录外，本节签名/状态/坐标与错误通道已确认。不得把内部 createSceneEngine 私有适配层直接宣称为完整公共 EngineController。
 
 ### A0 审查事项结论
 - 原生 ES Modules、内嵌 r128/OrbitControls 单对象桥接、diamondShaders.js 字符串、HTTP 运行方式已纳入基线。
@@ -364,7 +364,7 @@ function mountInteraction(options: InteractionOptions): InteractionController;
 - MusicState、拒播显式恢复、最新请求优先及 BGM/音效分离已确认。
 - 不增加公共 target，保留原随机三连布局和私有单枚定位；hitTest 无交点返回 none。
 - viewport-fit、safe-area、恢复按钮与 HUD 事件隔离按本版验收。
-- A0 已获项目负责人转述的 Antigravity 正式批准；A1 与 B1/B2 不互相等待。以下两项是批准内容的记录补录，不自行重开审批或选择取值。
+- A0 已获项目负责人转述的 Antigravity 正式批准；A1 与 B1/B2 不互相等待。D1 是批准内容的记录补录，不自行重开审批或选择取值；D2 已登记为 ambient / surround-grand。
 
 ## 三、共同遵守的数据约定
 
@@ -380,7 +380,7 @@ function mountInteraction(options: InteractionOptions): InteractionController;
 ### 烟花状态（引擎私有，不属于公共 API）
 当前 activeRockets 是私有数组，条目包含 rising/blooming 相位、计时、位置、运动参数和 Three.js Line/Group/Geometry/Material 引用。UI 不得依赖这些内部对象。
 
-当前 `launchBackgroundFirework` 使用位置参数，sizeMode 字符串为 small 或 grand。跨模块 `FireworkRequest` 见上方 v0.2-r2；公共模式最终名称需按批准结果补录，内部 small/grand 不变。
+当前 `launchBackgroundFirework` 使用位置参数，sizeMode 字符串为 small 或 grand。跨模块 `FireworkRequest` 见上方 v0.2-r2；公共模式为 ambient/surround-grand，内部 small/grand 不变。
 
 ### 坐标约定
 - DOM 输入坐标为 CSS 像素 clientX/clientY。
@@ -393,5 +393,5 @@ function mountInteraction(options: InteractionOptions): InteractionController;
 - 确认来源：项目负责人本轮明确说明「A0 已获得 Antigravity 正式批准」并授权登记；Codex 在本轮接受同版并实施 A1。未虚构独立审阅消息、签名或确认日期。
 - 签名/数据结构：本文件第二节的 createEngine、EngineController、EngineOptions、EngineState、EngineEvent、FireworkRequest、PointerSample、InteractionHit/Result、MusicState/Result、mountUi/UiBindings/UiController、mountInteraction/InteractionOptions/InteractionController，以及错误结构。
 - 最终决策 D1（dispose 后调用）：批准消息未附具体选择；待负责人补录 no-op 或 ENGINE_DISPOSED，以及 getState/重复 dispose 例外和在途 Promise 的结算方式。此前两个 Worktree 均未找到最终选择，已在对话请求补录。依赖该选择的公共控制器分支暂不落地。
-- 最终决策 D2（烟花模式名称）：批准消息未附是否采用 ambient/surround-grand；待负责人补录。当前类型保留上一审阅版写法，禁止在补录前据此擅自变更对外调用方。
-- B1/B2 可按已确认的签名和数据结构并行开发并使用各自测试替身；D1/D2 相关分支待取值补录，不能让 A1 的内部实现成为隐含决策。
+- 最终决策 D2（烟花模式名称）：2026-11-27，项目负责人在 A3 要求中明确「保留 surround-grand 模式」，据此登记公共模式 ambient / surround-grand；内部单枚 sizeMode 仍是 small / grand，不增加公共 target。此记录来源为负责人本轮指令，不虚构额外的 Antigravity 确认消息。
+- B1/B2 可按已确认的签名和数据结构并行开发并使用各自测试替身；D1 相关分支待取值补录，D2 已登记，不能让 A1 的内部实现成为隐含决策。
