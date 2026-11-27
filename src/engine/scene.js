@@ -1,8 +1,9 @@
-import { THREE, OrbitControls } from './three.js';
-
-function engineError(code, message, cause) {
-  return Object.assign(new Error(message, { cause }), { code });
-}
+import { THREE } from './three.js';
+import { engineError } from './errors.js';
+import { createCamera } from './camera.js';
+import { createRenderer } from './renderer.js';
+import { createControls } from './controls.js';
+import { disposeScene } from './resources.js';
 
 // Internal scene adapter; this is not the proposed public EngineController.
 export function createSceneEngine({ canvas, windowRef = globalThis.window, onFatal } = {}) {
@@ -11,13 +12,11 @@ export function createSceneEngine({ canvas, windowRef = globalThis.window, onFat
     throw engineError('INVALID_ARGUMENT', 'A canvas from the supplied window is required.');
   }
   const scene = new THREE.Scene();
-  const aspect = windowRef.innerWidth / windowRef.innerHeight;
-  const camera = new THREE.PerspectiveCamera(48, aspect, 0.1, 400);
-  camera.position.set(0, 2.8, aspect < 0.85 ? 45 : 32);
+  const camera = createCamera(windowRef.innerWidth, windowRef.innerHeight);
   let renderer;
   let controls;
   let lifecycle = 'created';
-  let pixelRatio;
+  let followWindow = true;
   const readDpr = () => Math.min(windowRef.devicePixelRatio || 1, 2.5);
 
   function dispose() {
@@ -25,22 +24,14 @@ export function createSceneEngine({ canvas, windowRef = globalThis.window, onFat
     lifecycle = 'disposed';
     canvas.removeEventListener('webglcontextlost', contextLost);
     controls?.dispose();
-    const geometries = new Set();
-    const materials = new Set();
-    scene.traverse(object => {
-      if (object.geometry) geometries.add(object.geometry);
-      for (const material of [].concat(object.material || [])) materials.add(material);
-    });
-    geometries.forEach(geometry => geometry.dispose());
-    materials.forEach(material => material.dispose());
-    scene.clear();
+    disposeScene(scene);
     renderer?.dispose();
   }
 
   function fail(cause) {
     if (lifecycle === 'failed' || lifecycle === 'disposed') return;
     lifecycle = 'failed';
-    if (controls) controls.enabled = false;
+    controls?.setEnabled(false);
     const error = engineError('WEBGL_RUNTIME_FAILED', 'The WebGL scene cannot continue.', cause);
     try { onFatal?.(error); }
     finally { dispose(); }
@@ -53,17 +44,8 @@ export function createSceneEngine({ canvas, windowRef = globalThis.window, onFat
   }
 
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true,
-      powerPreference: 'high-performance' });
-    pixelRatio = readDpr();
-    renderer.setPixelRatio(pixelRatio);
-    renderer.setSize(windowRef.innerWidth, windowRef.innerHeight);
-    controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.minDistance = 12;
-    controls.maxDistance = 68;
-    controls.target.set(0, 1.0, 0);
+    renderer = createRenderer(canvas, windowRef);
+    controls = createControls(camera, canvas);
     canvas.addEventListener('webglcontextlost', contextLost);
     lifecycle = 'running';
   } catch (cause) {
@@ -71,27 +53,29 @@ export function createSceneEngine({ canvas, windowRef = globalThis.window, onFat
     throw engineError('WEBGL_INIT_FAILED', 'Could not initialize the WebGL scene.', cause);
   }
 
-  function resize() {
-    if (lifecycle !== 'running') return pixelRatio;
-    camera.aspect = windowRef.innerWidth / windowRef.innerHeight;
+  function resize(size) {
+    if (lifecycle !== 'running') return renderer.DPR;
+    const next = size || { width: windowRef.innerWidth, height: windowRef.innerHeight,
+      pixelRatio: windowRef.devicePixelRatio || 1 };
+    const pixelRatio = renderer.resize(next);
+    camera.aspect = next.width / next.height;
     camera.updateProjectionMatrix();
-    pixelRatio = readDpr();
-    renderer.setPixelRatio(pixelRatio);
-    renderer.setSize(windowRef.innerWidth, windowRef.innerHeight);
+    followWindow = size === undefined;
     return pixelRatio;
   }
 
   return {
     scene, camera,
-    get DPR() { return pixelRatio; },
+    get DPR() { return renderer.DPR; },
     get lifecycle() { return lifecycle; },
     setOrbitEnabled(enabled) {
-      if (lifecycle === 'running') controls.enabled = enabled;
+      if (lifecycle === 'running') controls.setEnabled(enabled);
     },
     resize,
+    cancelOrbitGesture() { if (lifecycle === 'running') controls.cancelGesture(); },
     update() {
       if (lifecycle !== 'running') return;
-      if (readDpr() !== pixelRatio) resize();
+      if (followWindow && readDpr() !== renderer.DPR) resize();
       controls.update();
     },
     render() {

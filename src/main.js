@@ -1,46 +1,23 @@
 import { THREE } from './engine/three.js';
 import { createSceneEngine } from './engine/scene.js';
+import { createLifetime } from './engine/lifetime.js';
 import { diamondVertexShader, diamondFragmentShader } from './shaders/diamondShaders.js';
 
-// The entry owns RAF, timers, DOM listeners and audio; the scene owns GPU resources.
+// The engine lifetime owns tasks/listeners; the entry still owns audio until A4.
 export function createChristmasTreeApp() {
   let disposed = false;
-  let rafId = 0;
+  const lifetime = createLifetime();
+  const { listen, scheduleTimeout, cancelTimeout } = lifetime;
   let engine;
   let audioCtx = null;
   let musicOn = false;
   const bgmAudio = document.getElementById('bgm-audio');
-  const cleanups = [];
-  const pendingTimeouts = new Set();
   const audioVoices = new Set();
-
-  function listen(target, type, callback, options) {
-    const guarded = event => { if (!disposed) callback(event); };
-    target.addEventListener(type, guarded, options);
-    cleanups.push(() => target.removeEventListener(type, guarded, options));
-  }
-
-  function scheduleTimeout(callback, delay) {
-    const id = window.setTimeout(() => {
-      pendingTimeouts.delete(id);
-      if (!disposed) callback();
-    }, delay);
-    pendingTimeouts.add(id);
-    return id;
-  }
-
-  function cancelTimeout(id) {
-    window.clearTimeout(id);
-    pendingTimeouts.delete(id);
-  }
 
   function dispose() {
     if (disposed) return;
     disposed = true;
-    cancelAnimationFrame(rafId);
-    pendingTimeouts.forEach(id => window.clearTimeout(id));
-    pendingTimeouts.clear();
-    cleanups.splice(0).reverse().forEach(cleanup => cleanup());
+    lifetime.dispose();
     bgmAudio?.pause();
     musicOn = false;
     for (const { osc, gain } of audioVoices) {
@@ -400,7 +377,7 @@ export function createChristmasTreeApp() {
     // 8. 树背后升空的非粒子真实感矢量烟花 (平时自动小烟花 + 画圈超大绚烂烟花)
     // =========================================================================
     const activeRockets = [];
-    cleanups.push(() => { activeRockets.length = 0; });
+    lifetime.onDispose(() => { activeRockets.length = 0; });
     // 与极光粉蓝树形成高级冷暖对比的烟花配色：香槟金、珊瑚红、琥珀橙、翡翠金、玫瑰霞
     const FIREWORK_PALETTES = [
       { main: new THREE.Color(0xffb703), mid: new THREE.Color(0xfb8500), tip: new THREE.Color(0xffedd5) }, // 香槟暖金
@@ -1048,7 +1025,7 @@ export function createChristmasTreeApp() {
 
     function animate() {
       if (disposed) return;
-      rafId = requestAnimationFrame(frame);
+      lifetime.requestFrame(frame);
 
       const nowSec = performance.now() * 0.001;
       const dt = Math.min(0.05, nowSec - lastTime);
