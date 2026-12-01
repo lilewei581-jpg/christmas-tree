@@ -32,9 +32,9 @@ export function createParticleSystem({ scene, pixelRatio }) {
       streams.update(growHeadU);
       tree.update(nowSec, dt, growHeadU, autoHeal);
     },
-    updateBackground(nowSec) {
+    updateBackground(nowSec, dt) {
       trail.update();
-      snow.update(nowSec);
+      snow.update(nowSec, dt);
     },
     setPixelRatio(value) {
       star.setPixelRatio(value);

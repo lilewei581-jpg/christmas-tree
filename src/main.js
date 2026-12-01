@@ -397,7 +397,7 @@ export function createChristmasTreeApp() {
       // --- 3. 更新树背后升空烟花 ---
       fireworks.update(dt);
 
-      particles.updateBackground(nowSec);
+      particles.updateBackground(nowSec, dt);
 
       engine.update();
       particles.setPixelRatio(engine.DPR);
