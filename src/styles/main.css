@@ -84,7 +84,7 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.2s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
 .pill-btn:hover {
@@ -92,6 +92,10 @@ html, body {
   border-color: rgba(240, 171, 252, 0.6);
   color: #fff;
   transform: translateY(-1px);
+}
+
+.pill-btn:active {
+  transform: scale(0.96);
 }
 
 .pill-btn.active {
@@ -137,7 +141,7 @@ body.ui-hidden .hud-controls {
   opacity: 0;
   pointer-events: none;
   transform: translateY(8px);
-  transition: opacity 0.35s ease, transform 0.35s ease, background 0.2s ease, border-color 0.2s ease;
+  transition: opacity 0.35s ease, transform 0.2s ease;
 }
 
 body.ui-hidden .restore-ui-btn {
@@ -148,6 +152,10 @@ body.ui-hidden .restore-ui-btn {
 
 body.ui-hidden .restore-ui-btn:hover {
   transform: translateY(-1px);
+}
+
+body.ui-hidden .restore-ui-btn:active {
+  transform: scale(0.96);
 }
 
 @media (max-width: 768px) {
@@ -177,8 +185,11 @@ body.ui-hidden .restore-ui-btn:hover {
   }
 
   .pill-btn {
+    min-width: 44px;
+    min-height: 44px;
     padding: 6px 10px;
     font-size: 11px;
+    justify-content: center;
   }
 
   .restore-ui-btn {
@@ -189,5 +200,20 @@ body.ui-hidden .restore-ui-btn:hover {
   .gesture-toast {
     bottom: 92px;
     font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-btn,
+  .restore-ui-btn {
+    transition: none;
+  }
+
+  .restore-ui-btn,
+  .pill-btn:hover,
+  .pill-btn:active,
+  body.ui-hidden .restore-ui-btn:hover,
+  body.ui-hidden .restore-ui-btn:active {
+    transform: none;
   }
 }
